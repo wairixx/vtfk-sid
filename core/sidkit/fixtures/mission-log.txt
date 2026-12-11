@@ -1,0 +1,8 @@
+2026-12-11T08:00:01Z sector-a1-echo :: 50.4501N 30.5234E status=idle
+2026-12-11T08:00:05Z b7-sublevel-3 :: 50.4498N 30.5229E door=locked
+2026-12-11T08:00:09Z patrol-route-2 :: 50.4503N 30.5241E guard=present
+2026-12-11T08:00:14Z camera-12 :: 50.4500N 30.5236E mode=sweep
+2026-12-11T08:00:20Z sector-a1-echo :: 50.4502N 30.5233E status=active
+2026-12-11T08:00:26Z vent-shaft-c :: 50.4497N 30.5227E airflow=low
+2026-12-11T08:00:31Z b7-sublevel-3 :: 50.4499N 30.5230E door=open
+2026-12-11T08:00:37Z uplink-node :: 50.4505N 30.5244E signal=weak

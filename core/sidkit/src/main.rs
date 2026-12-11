@@ -6,6 +6,11 @@ use std::process;
 
 use sha2::{Digest, Sha256};
 
+pub mod logscan;
+
+/// Log fragment for variant 0 (N = 12, 12 % 4 = 0).
+const DEMO_FRAGMENT: &str = "sector-a1-echo";
+
 /// The shared volume from lab 3 is mounted here inside the container.
 const DEFAULT_DATA_DIR: &str = "/data";
 const SEED_FILE: &str = "seed.txt";
@@ -51,7 +56,21 @@ fn generate_key_from_source(source: &dyn DataSource) -> String {
     generate_key(seed)
 }
 
+/// Shows the log scanner on the variant fragment before the key is forged.
+fn demo_logscan() {
+    println!("{}", logscan::decode_fragment(String::from(DEMO_FRAGMENT)));
+    let decoded = logscan::decode_all(vec![
+        String::from(DEMO_FRAGMENT),
+        String::from("b7-sublevel-3"),
+    ]);
+    println!("Декодовано фрагментів: {}", decoded.len());
+    let longer = logscan::pick_longer_coordinate("50.4501N", "30.52E");
+    println!("Довша координата: {longer}");
+}
+
 fn main() {
+    demo_logscan();
+
     let data_dir =
         PathBuf::from(env::var("SIDKIT_DATA_DIR").unwrap_or_else(|_| DEFAULT_DATA_DIR.to_string()));
     let source = VolumeSeed {
