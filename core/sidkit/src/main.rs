@@ -4,12 +4,16 @@ use std::fs;
 use std::path::PathBuf;
 use std::process;
 
+use guard::{Calibration, GuardNode, NodeState, SensorReading};
 use sha2::{Digest, Sha256};
 
+pub mod guard;
 pub mod logscan;
 
 /// Log fragment for variant 0 (N = 12, 12 % 4 = 0).
 const DEMO_FRAGMENT: &str = "sector-a1-echo";
+/// Starting alert level for variant 0.
+const DEMO_ALERT: u8 = 10;
 
 /// The shared volume from lab 3 is mounted here inside the container.
 const DEFAULT_DATA_DIR: &str = "/data";
@@ -68,8 +72,38 @@ fn demo_logscan() {
     println!("Довша координата: {longer}");
 }
 
+/// Walks a guard node through its states, starting from the variant alert level.
+fn demo_guard() {
+    let mut node = GuardNode {
+        id: "PX-01".to_string(),
+        state: NodeState::Alert(DEMO_ALERT),
+        sensor: Some(SensorReading {
+            value: 93.5,
+            ts: 1700,
+            calibration: Some(Calibration { offset: -1.5 }),
+        }),
+    };
+    node.escalate();
+    println!("{}", guard::describe(&node));
+    node.lock("INC-9".to_string());
+    node.escalate();
+    println!("{}", guard::describe(&node));
+    if node.unlock("INC-9") {
+        println!("{}", guard::describe(&node));
+    }
+    node.escalate();
+    node.calm_down();
+    println!("{}", guard::describe(&node));
+
+    println!("{}", guard::sensor_summary(&node));
+    if let Some(value) = guard::calibrated_value(&node) {
+        println!("Значення з калібруванням: {value:.1}");
+    }
+}
+
 fn main() {
     demo_logscan();
+    demo_guard();
 
     let data_dir =
         PathBuf::from(env::var("SIDKIT_DATA_DIR").unwrap_or_else(|_| DEFAULT_DATA_DIR.to_string()));
